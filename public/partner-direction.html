@@ -11,7 +11,7 @@
 <script>
   (function(){
     var s = document.createElement('script');
-    s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + window.AMAP_KEY + '&plugin=AMap.Geocoder,AMap.Autocomplete';
+    s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + window.AMAP_KEY + '&plugin=AMap.Geocoder';
     s.onerror = function(){ window.__amapLoadFailed = true; };
     document.head.appendChild(s);
   })();
@@ -384,18 +384,21 @@ function loadAmapPlugins(done){
 
 function initAutoComplete(){
   if(autoComplete || !window.AMap) return;
-  // 高德插件是异步加载的，先确保 AMap.Autocomplete 就绪再创建联想
-  if(typeof AMap.plugin === 'function'){
-    AMap.plugin('AMap.Autocomplete', ()=>{
+  // 高德插件异步加载：先 AMap.plugin 加载 Autocomplete，就绪后创建联想
+  let tries = 0;
+  const tryCreate = ()=>{
+    if(autoComplete) return;
+    if(typeof AMap.Autocomplete === 'function'){
       try { autoComplete = new AMap.Autocomplete({ input:'place', output:'suggest' }); }
       catch(e){ console.warn('Autocomplete 初始化失败：', e); }
-    });
-  } else if(typeof AMap.Autocomplete === 'function'){
-    try { autoComplete = new AMap.Autocomplete({ input:'place', output:'suggest' }); }
-    catch(e){ console.warn('Autocomplete 初始化失败：', e); }
-  } else {
-    console.warn('AMap.Autocomplete 未加载，联想将不可用（地理编码仍可尝试）');
-  }
+      return;
+    }
+    if(tries++ < 10){ setTimeout(tryCreate, 300); }
+    else { console.warn('AMap.Autocomplete 未加载，联想将不可用（地理编码仍可尝试）'); }
+  };
+  if(typeof AMap.plugin === 'function'){
+    AMap.plugin('AMap.Autocomplete', tryCreate);
+  } else { tryCreate(); }
 }
 
 function geocodePlace(){
