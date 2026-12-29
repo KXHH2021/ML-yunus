@@ -21,7 +21,8 @@
   * { box-sizing: border-box; }
   body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
   .panel { width: 360px; padding: 14px; border-right: 1px solid #ddd; overflow-y: auto; background: #fff; }
-  #map { flex: 1; height: calc(100vh - 45px); }
+  .content { flex: 1; display: flex; min-height: 0; }
+  #map { flex: 1; height: 100%; min-height: 0; }
   h3 { margin: 0 0 10px; }
   label { display: block; margin: 10px 0 3px; font-weight: 600; font-size: 13px; }
   input, select { width: 100%; padding: 6px; font-size: 13px; border: 1px solid #ccc; border-radius: 4px; }
@@ -49,6 +50,7 @@
   <a href="index.html" style="color:#d8b96a;text-decoration:none;font-weight:700;">← 返回主页</a>
   <span style="color:#9c8f78;font-size:13px;">命理测算 · 合适的伴侣方位</span>
 </nav>
+<div class="content">
 <div class="panel">
   <h3>合适的伴侣方位</h3>
 
@@ -113,6 +115,7 @@
   <div class="disc">本功能仅用于传统民俗文化展示和娱乐参考，方位结果不构成现实择偶、迁居、投资或人生决策建议。</div>
 </div>
 <div id="map"></div>
+</div> <!-- /.content -->
 
 <script>
 /* ================= 内核（与 src/ 纯函数逻辑一致） ================= */
