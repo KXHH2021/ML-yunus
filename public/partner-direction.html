@@ -384,12 +384,18 @@ function loadAmapPlugins(done){
 
 function initAutoComplete(){
   if(autoComplete || !window.AMap) return;
-  if(typeof AMap.Autocomplete !== 'function'){
+  // 高德插件是异步加载的，先确保 AMap.Autocomplete 就绪再创建联想
+  if(typeof AMap.plugin === 'function'){
+    AMap.plugin('AMap.Autocomplete', ()=>{
+      try { autoComplete = new AMap.Autocomplete({ input:'place', output:'suggest' }); }
+      catch(e){ console.warn('Autocomplete 初始化失败：', e); }
+    });
+  } else if(typeof AMap.Autocomplete === 'function'){
+    try { autoComplete = new AMap.Autocomplete({ input:'place', output:'suggest' }); }
+    catch(e){ console.warn('Autocomplete 初始化失败：', e); }
+  } else {
     console.warn('AMap.Autocomplete 未加载，联想将不可用（地理编码仍可尝试）');
-    return;
   }
-  try { autoComplete = new AMap.Autocomplete({ input:'place', output:'suggest' }); }
-  catch(e){ console.warn('Autocomplete 初始化失败：', e); }
 }
 
 function geocodePlace(){
