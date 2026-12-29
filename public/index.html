@@ -389,7 +389,7 @@ function geocodePlace(){
       document.getElementById('geoStatus').textContent = '已定位：' + placeName + '（' + placeLat.toFixed(4) + ', ' + placeLng.toFixed(4) + '）';
       ensureMap();
       run();
-      map.setCenter(toAmap(placeLat, placeLng));
+      if(map) map.setCenter(toAmap(placeLat, placeLng));
     } else {
       document.getElementById('geoStatus').textContent = '地址解析失败，请手动输入经纬度';
     }
@@ -408,7 +408,7 @@ function autoLocate(){
     document.getElementById('geoStatus').textContent = '已获取当前位置';
     ensureMap();
     run();
-    map.setCenter(toAmap(placeLat, placeLng));
+    if(map) map.setCenter(toAmap(placeLat, placeLng));
   }, (err)=>{
     document.getElementById('geoStatus').textContent = '定位失败：' + (err.message||'请检查定位权限');
   }, { enableHighAccuracy:true, timeout:10000 });
