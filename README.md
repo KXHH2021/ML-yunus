@@ -143,3 +143,17 @@ registerAlgorithm(baziSpousePalace);
 
 
 
+
+## 部署到 GitHub Pages（密钥不泄露）
+
+密钥只存于仓库 **Settings → Secrets and variables → Actions**，部署时由 Actions 注入，不进代码仓库。
+
+1. 在 GitHub 仓库 **Settings → Secrets and variables → Actions** 添加两个 Secret：
+   - `AMAP_KEY`（你的高德 JS API Key）
+   - `AMAP_SECURITY_CODE`（安全密钥）
+2. 仓库 **Settings → Pages → Build and deployment** 选 **GitHub Actions** 作为来源。
+3. 提交后自动用 `.github/workflows/deploy.yml` 部署：把密钥生成 `public/amap-config.js` 并发布 `public/` 目录。
+4. 部署后访问 `https://<用户名>.github.io/<仓库名>/index.html`。
+5. 把该 GitHub 域名加入高德 Key 白名单，地图才能加载。
+
+> 本地开发仍用 `npm run serve`（密钥填在本地 `public/amap-config.js`，该文件已被 `.gitignore` 忽略）。

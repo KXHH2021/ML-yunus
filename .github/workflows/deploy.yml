@@ -1,0 +1,39 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 用仓库 Secret 注入密钥，生成 amap-config.js（密钥不落仓库）
+      - name: Generate amap-config.js
+        run: |
+          cat > public/amap-config.js <<EOF
+          window.AMAP_KEY = '${{ secrets.AMAP_KEY }}';
+          window.AMAP_SECURITY_CODE = '${{ secrets.AMAP_SECURITY_CODE }}';
+          EOF
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
