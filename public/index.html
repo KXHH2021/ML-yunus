@@ -9,7 +9,12 @@
   window._AMapSecurityConfig = { securityJsCode: window.AMAP_SECURITY_CODE };
 </script>
 <script>
-  document.write('<script src="https://webapi.amap.com/maps?v=2.0&key=' + window.AMAP_KEY + '&plugin=AMap.Geocoder,AMap.Autocomplete" onerror="window.__amapLoadFailed=true"><\/script>');
+  (function(){
+    var s = document.createElement('script');
+    s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + window.AMAP_KEY + '&plugin=AMap.Geocoder,AMap.Autocomplete';
+    s.onerror = function(){ window.__amapLoadFailed = true; };
+    document.head.appendChild(s);
+  })();
 </script>
 <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
