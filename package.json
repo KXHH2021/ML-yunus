@@ -1,0 +1,14 @@
+{
+  "name": "lunar-birthplace-axis-tool",
+  "version": "1.0.0",
+  "description": "农历生日伴侣方位计算与地图可视化工具（模块化命理计算内核）",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --experimental-strip-types tests/",
+    "cli": "node --experimental-strip-types examples/cli.ts",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

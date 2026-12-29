@@ -1,0 +1,15 @@
+{
+  "startFromMonthBranch": true,
+  "leapMonthMode": "lunarMonthOrder",
+  "defaultAxisDistanceKm": 50,
+  "mapProvider": "amap",
+  "mapLayer": "standard",
+  "axisStyle": {
+    "color": "#d32f2f",
+    "colorOpposite": "#1565c0",
+    "weight": 4,
+    "opacity": 0.9,
+    "arrow": "both"
+  }
+}
+
