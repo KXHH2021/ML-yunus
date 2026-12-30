@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>小六壬</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    margin: 0; padding: 24px; background: #f7f5f1; color: #2b2b2b;
+    max-width: 720px; margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 26px; margin: 0 0 4px; letter-spacing: 2px; }
+  .subtitle { text-align: center; color: #8a7a55; font-size: 13px; margin-bottom: 20px; }
+  .card {
+    background: #fff; border: 1px solid #e6e0d4; border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: #6b5b3a; }
+  .clock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .clock-cell { background: #faf8f3; border: 1px solid #eee7d8; border-radius: 8px; padding: 10px; text-align: center; }
+  .clock-cell .label { font-size: 12px; color: #9a8c6d; margin-bottom: 6px; }
+  .clock-cell .value { font-size: 17px; font-weight: 600; }
+  .clock-cell .sub { font-size: 12px; color: #777; margin-top: 4px; }
+  #beijingTime { font-variant-numeric: tabular-nums; }
+  .geo-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .geo-status { font-size: 12px; color: #666; }
+  .geo-status.err { color: #c62828; }
+      .notice {
+    background: #fff8ec; border: 1px solid #f0e2c4; border-radius: 8px;
+    padding: 12px 14px; font-size: 13px; line-height: 1.8; color: #6b5b3a; white-space: pre-wrap;
+  }
+  .notice b { color: #8a6d3b; }
+  .hint { font-size: 13px; color: #555; margin: 12px 0 8px; }
+  .cast-btn {
+    display: block; width: 100%; padding: 12px; font-size: 16px; letter-spacing: 1px;
+    border: none; border-radius: 8px; background: #8a6d3b; color: #fff; cursor: pointer;
+  }
+  .cast-btn:active { background: #755c2f; }
+  #result { display: none; }
+  #result.show { display: block; }
+  .result-head { font-size: 18px; font-weight: 700; color: #6b5b3a; margin-bottom: 4px; }
+  .result-meta { font-size: 13px; color: #666; margin-bottom: 10px; }
+  .result-body { font-size: 14px; line-height: 1.9; }
+  .result-body .row { margin-bottom: 6px; }
+  .result-body .row b { color: #8a6d3b; }
+  .disc { color: #999; font-size: 12px; margin-top: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <h1>【小六壬】</h1>
+  <div class="subtitle">月日时起课 · 民俗文化娱乐参考</div>
+
+  <!-- 第一块：时钟 -->
+  <div class="card">
+    <h2>实时时钟</h2>
+    <div class="clock-grid">
+      <div class="clock-cell">
+        <div class="label">北京时间（公历）</div>
+        <div class="value" id="beijingTime">--</div>
+        <div class="sub" id="beijingSub"></div>
+      </div>
+      <div class="clock-cell">
+        <div class="label">真太阳时</div>
+        <div class="value" id="trueTime">--</div>
+        <div class="sub" id="trueSub"></div>
+      </div>
+      <div class="clock-cell">
+        <div class="label">对应时辰</div>
+        <div class="value" id="shichen">--</div>
+        <div class="sub" id="shichenSub"></div>
+      </div>
+    </div>
+    <div class="geo-row">
+      <button id="geoBtn">自动获取经纬度</button>
+      <span class="geo-status" id="geoStatus">未定位</span>
+    </div>
+  </div>
+
+  <!-- 第二块：起课须知 -->
+  <div class="card">
+    <h2>问事与起课</h2>
+    <div class="notice">
+小六壬起课，讲究“机缘在当下”。若为同一件事占问，应以当下事态为准。倘若事情的客观局面、条件并未发生实质变化，仅因对先前课象结果不满意，便反复择时重占，只期望得到合意的卦象，此为择卦，而非观势，参考意义有限。
+若事态已有真实变动，局面、条件、选择已经不同于上一次占问，则可视作新的机缘，可以重新起课参考。
+若是同一时辰，问多件互不相同的事情，课体虽同，取象解读应当跟随所问之事灵活变化；民俗之中也有观点认为，一事一问更为精纯，可自行斟酌取舍。</div>
+    <div class="hint" style="font-size:16px;font-weight:700;color:#6b5b3a;text-align:center;">心里默默想好你要问的事情后按下起课按钮</div>
+    <button class="cast-btn" id="castBtn">默念完毕，开始起课</button>
+  </div>
+
+  <!-- 第三块：结果 -->
+  <div class="card" id="result">
+    <h2>起课结果</h2>
+    <div class="result-head" id="resultHead"></div>
+    <div class="result-meta" id="resultMeta"></div>
+    <div class="result-body" id="resultBody"></div>
+    <div class="disc">本内容为民俗文化，仅作娱乐参考，不可作为现实决策依据。</div>
+  </div>
+
+<script>
+/* ================= 农历转换（与 src/lunar/lunarConverter.ts 一致） ================= */
+var LUNAR_INFO = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+  0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+  0x0d520
+];
+function lunarLeap(y){ return LUNAR_INFO[y-1900] & 0xf; }
+function lunarMonthDays(y,m,isLeap){
+  var info = LUNAR_INFO[y-1900];
+  if(isLeap){ var leap=info&0xf; if(m!==leap) return 0; return (info & 0x10000)?30:29; }
+  return (info & (0x8000 >> (m-1)))?30:29;
+}
+function lunarYearDays(y){ var s=0; for(var m=1;m<=12;m++) s+=lunarMonthDays(y,m,false); var lp=lunarLeap(y); if(lp>0) s+=lunarMonthDays(y,lp,true); return s; }
+function solarToLunar(sy,sm,sd){
+  var base=Date.UTC(1900,0,31);
+  var offset=Math.round((Date.UTC(sy,sm-1,sd)-base)/86400000);
+  var year=1900; while(year<2101 && offset>=lunarYearDays(year)){ offset-=lunarYearDays(year); year++; }
+  var leap=lunarLeap(year);
+  var order=[]; for(var m=1;m<=12;m++) order.push({m:m,leap:false});
+  if(leap>0) order.splice(leap,0,{m:leap,leap:true});
+  var mm=1,isLeap=false;
+  for(var i=0;i<order.length;i++){ var d=lunarMonthDays(year,order[i].m,order[i].leap); if(offset<d){ mm=order[i].m; isLeap=order[i].leap; break; } offset-=d; }
+  return { lunarYear:year, lunarMonth:mm, lunarDay:offset+1, isLeapMonth:isLeap };
+}
+
+/* ================= 时辰与真太阳时 ================= */
+var SHICHEN_NAMES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var SHICHEN_NUM = {子:1,丑:2,寅:3,卯:4,辰:5,巳:6,午:7,未:8,申:9,酉:10,戌:11,亥:12};
+var LUNAR_MONTH_CN = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+
+// 时辰分界严格：子时 23:00–00:59，依次十二时辰
+function shichenOfDate(d){
+  var h = d.getUTCHours();
+  var idx = Math.floor(((h+1)%24)/2);
+  return { name: SHICHEN_NAMES[idx], num: idx+1 };
+}
+function pad(n){ return (n<10?'0':'') + n; }
+
+// 均时差近似（分钟）
+function equationOfTimeMinutes(dayOfYear){
+  var B = 2*Math.PI*(dayOfYear-81)/365;
+  return 9.87*Math.sin(2*B) - 7.53*Math.cos(B) - 1.5*Math.sin(B);
+}
+function dayOfYearOf(d){
+  var start = Date.UTC(d.getUTCFullYear(),0,1);
+  var cur = Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+  return Math.round((cur-start)/86400000)+1;
+}
+// 真太阳时 = UTC + 经度时差 + 均时差
+function trueSolarAt(nowMs, lng){
+  var eot = equationOfTimeMinutes(dayOfYearOf(new Date(nowMs + 8*3600*1000)));
+  return new Date(nowMs + (lng/15)*3600*1000 + eot*60*1000);
+}
+
+/* ================= 定位 ================= */
+var lat = 39.9042, lng = 116.4074; // 默认北京
+var geoReady = false;
+
+function applyGeo(latVal, lngVal, statusText, isError){
+  lat = latVal; lng = lngVal; geoReady = true;
+  document.getElementById('geoStatus').textContent = statusText;
+  document.getElementById('geoStatus').className = 'geo-status' + (isError ? ' err' : '');
+  tick();
+}
+function requestGeo(){
+  if(!navigator.geolocation){
+    applyGeo(lat, lng, '浏览器不支持定位，请点击按钮重试', true);
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    applyGeo(pos.coords.latitude, pos.coords.longitude, '已获取定位：纬度 ' + pos.coords.latitude.toFixed(4) + '，经度 ' + pos.coords.longitude.toFixed(4), false);
+  }, function(){
+    applyGeo(lat, lng, '无法获取位置，请点击按钮重试', true);
+  }, { timeout: 10000, maximumAge: 60000 });
+}
+document.getElementById('geoBtn').addEventListener('click', requestGeo);
+
+
+/* ================= 时钟刷新 ================= */
+function tick(){
+  var now = Date.now();
+  var beijing = new Date(now + 8*3600*1000);
+  var y = beijing.getUTCFullYear(), mo = beijing.getUTCMonth()+1, d = beijing.getUTCDate();
+  var hh = beijing.getUTCHours(), mi = beijing.getUTCMinutes(), ss = beijing.getUTCSeconds();
+
+  document.getElementById('beijingTime').textContent =
+    y + '-' + pad(mo) + '-' + pad(d) + ' ' + pad(hh) + ':' + pad(mi) + ':' + pad(ss);
+
+  var lunar = solarToLunar(y, mo, d);
+  var lunarText = '农历 ' + lunar.lunarYear + '年' + (lunar.isLeapMonth ? '闰' : '') + LUNAR_MONTH_CN[lunar.lunarMonth-1] + '月' + lunar.lunarDay + '日';
+  document.getElementById('beijingSub').textContent = lunarText;
+
+  var trueDate = trueSolarAt(now, lng);
+  var th = trueDate.getUTCHours(), tm = trueDate.getUTCMinutes(), ts = trueDate.getUTCSeconds();
+  document.getElementById('trueTime').textContent = pad(th) + ':' + pad(tm) + ':' + pad(ts);
+  var eot = equationOfTimeMinutes(dayOfYearOf(beijing));
+  document.getElementById('trueSub').textContent = '经度校正 ' + ((lng-120)*4).toFixed(1) + ' 分钟';
+
+  var sc = shichenOfDate(trueDate);
+  document.getElementById('shichen').textContent = sc.name + '时';
+  document.getElementById('shichenSub').textContent = '时辰序号 ' + sc.num;
+}
+
+/* ================= 起课算法 ================= */
+var PALACES = ['大安','留连','速喜','赤口','小吉','空亡'];
+var INTERP = {
+  '大安': { general:'大安属木，主安稳。谋事有贵人相助，宜静守不宜急进；出行平安，求财宜缓。', love:'主感情安稳、和顺，遇贵人牵线，宜以诚相待、顺其自然。', career:'诸事顺遂，有贵人扶持，但宜守成，不宜冒进。' },
+  '留连': { general:'留连属水，主迟滞。谋事拖延、反复，求财宜缓，出行防阻滞。', love:'主纠缠、藕断丝连，或事情拖延难决，宜耐心等待。', career:'事情易拖延、反悔，宜缓图之，勿急进。' },
+  '速喜': { general:'速喜属火，主喜事。谋事速成、贵人速至，求财有喜，出行有喜讯。', love:'主喜事临门、和合快，有喜讯或贵人相助，宜主动。', career:'事情进展快、有喜，宜趁势推进，易成。' },
+  '赤口': { general:'赤口属金，主口舌。谋事防争执、官非，求财防破，出行防口角。', love:'主争吵、口角、易生误会，宜忍让，避免争执。', career:'易生口舌是非，防小人，宜谨慎言辞，避免冲突。' },
+  '小吉': { general:'小吉属水，主和合。谋事小顺、求财小喜，出行平安。', love:'主和合、小欢喜，关系融洽，宜以和为贵。', career:'事情小顺，小有收获，宜稳扎稳打。' },
+  '空亡': { general:'空亡属土，主落空。谋事易落空、虚耗，求财防破，出行防虚。', love:'主落空、等待，消息少或难成，宜放平心态。', career:'事情易落空、白费心力，宜另寻时机，勿强求。' }
+};
+
+function cast(){
+  // 点击瞬间锁定当时的农历月、日、真太阳时辰
+  var now = Date.now();
+  var beijing = new Date(now + 8*3600*1000);
+  var y = beijing.getUTCFullYear(), mo = beijing.getUTCMonth()+1, d = beijing.getUTCDate();
+  var lunar = solarToLunar(y, mo, d);
+  var trueDate = trueSolarAt(now, lng);
+  var sc = shichenOfDate(trueDate);
+
+  // 小六壬月日时起课：1大安、2留连、3速喜、4赤口、5小吉、6空亡
+  var monthIdx = (lunar.lunarMonth - 1) % 6;
+  var dayIdx = (monthIdx + lunar.lunarDay - 1) % 6;
+  var palaceIdx = (dayIdx + sc.num - 1) % 6;
+  var palace = PALACES[palaceIdx];
+
+  var monthLabel = (lunar.isLeapMonth ? '闰' : '') + LUNAR_MONTH_CN[lunar.lunarMonth-1] + '月';
+  document.getElementById('resultHead').textContent = '落宫：' + palace;
+  document.getElementById('resultMeta').textContent =
+    '起课依据：农历 ' + lunar.lunarYear + '年 ' + monthLabel + lunar.lunarDay + '日 ｜ 真太阳时 ' + sc.name + '时（时辰序号 ' + sc.num + '）';
+  document.getElementById('resultBody').innerHTML =
+    '<div class="row"><b>通用解读：</b>' + INTERP[palace].general + '</div>' +
+    '<div class="row"><b>感情：</b>' + INTERP[palace].love + '</div>' +
+    '<div class="row"><b>办事：</b>' + INTERP[palace].career + '</div>';
+  document.getElementById('result').classList.add('show');
+}
+
+document.getElementById('castBtn').addEventListener('click', cast);
+
+/* ================= 启动 ================= */
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
+
