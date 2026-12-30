@@ -1,14 +1,18 @@
-# AGENTS.md — 农历生日伴侣方位工具（开发约定）
+# AGENTS.md — 命理测算（开发约定）
 
-本项目是「农历生日 → 伴侣方位轴线」的模块化命理计算内核 + 地图可视化工具。
+本项目是「传统民俗文化」系列网页工具，包含两个已上线功能：
+1. **小六壬占卜**（`public/xiao-liu-ren.html`）：单页 HTML + 原生 JS，独立运行，不依赖 TS 内核。
+2. **农历生日 → 伴侣方位轴线**（`public/partner-direction.html` + `src/`）：模块化命理计算内核 + 高德地图可视化。
+
 目标：便于以后聚合更多命理算法（八字配偶宫法等），同时保持计算逻辑可独立测试。
 
 ## 技术栈与运行
 
 - 纯 TypeScript，**不引入打包器/编译步骤**：用 Node 原生类型剥离运行（Node 22+，本项目用 Node 26 验证）。
 - 运行脚本加 `--experimental-strip-types`，文件后缀 `.ts`，ESM 模块。
-- 引入第三方库（Leaflet 等）只在浏览器 HTML 中通过 CDN `<script>` 加载；Node 侧代码保持零依赖。
+- 引入第三方库（高德 JS API 等）只在浏览器 HTML 中通过 CDN `<script>` 加载；Node 侧代码保持零依赖。
 - 包管理：`package.json` 的 `scripts`：`test`=node --test；`cli`=运行 examples/cli.ts。
+- **小六壬页是纯原生 HTML+JS，不引入外部大库**，不接入 TS 内核，内联逻辑自洽。
 
 ## 目录约定
 
@@ -26,16 +30,34 @@ src/
 config/default.config.json  # 配置示例
 tests/           # node:test 单测（*.test.ts）
 examples/        # CLI 与新增算法示例
-public/index.html # 极简网页演示
+public/
+  index.html             # 首页：功能入口导航
+  xiao-liu-ren.html      # 小六壬占卜（独立单页）
+  partner-direction.html # 伴侣方位地图页
+  amap-config.js         # 高德密钥（本地，被 .gitignore 忽略）
+  amap-config.example.js # 密钥模板（提交）
 ```
 
-## 输入约定（公历优先）
+## 功能一：小六壬占卜（`public/xiao-liu-ren.html`）
+
+- 单页 HTML + 原生 JS，无外部依赖，可直接双击/部署打开。
+- **实时时钟**：北京时间（公历）+ 农历年月日；按经纬度算**真太阳时**并换算十二时辰（子1…亥12），三块分开展示。
+- **真太阳时** = 北京时间 + 经度时差（每度 4 分钟）+ 均时差，再按时辰分界（子时 23:00–00:59）严格换算。
+- **定位**：点击「自动获取经纬度」按钮调用浏览器地理位置；失败提示重试，不提供手动输入。
+- **起课**：点击「默念完毕，开始起课」才排盘（绝不自动起卦）；点击瞬间锁定当时的农历月、日、真太阳时辰。
+- **起课算法**：宫位固定 `1大安、2留连、3速喜、4赤口、5小吉、6空亡`；从大安起正月按月数 → 落点起日 → 落点按时辰序号继续数，落宫即结果。
+  `落宫索引 = ((月-1) + 日-1 + 时辰序号-1) mod 6`（月从大安起，正月=大安）。
+- 结果区显示起课依据（农历月日、真太阳时辰）、落宫名称、通用/感情/办事通俗解读，附娱乐免责声明。
+
+## 功能二：农历生日 → 伴侣方位轴线（`src/` + `public/partner-direction.html`）
+
+### 输入约定（公历优先）
 
 - 用户**只需输入公历(新历)日期**，由 `solarToLunar()` 自动换算为农历后代入算法；`AlgorithmInput` 同时支持 `solar` 与 `lunar`（优先 solar）。
 - `solarToLunar` 在 `src/lunar/lunarConverter.ts`，基于内置农历数据表（1900-2100）。
 - ⚠️ 该转换对绝大多数日期准确，**个别历史年份（如 1993-1997 区间）可能有 1-2 天误差**，属娱乐参考；新增/校验时注意此限制。
 
-## 核心规则（勿随意改动，除非用户确认）
+### 核心规则（勿随意改动，除非用户确认）
 
 1. 月建映射：正月=寅、二月=卯 … 十二月=丑（`monthBranchOfLunarMonth`）。
 2. 落点：从月支开始，**初一算第 1 个地支**，顺时针循环数到出生日。
@@ -45,7 +67,7 @@ public/index.html # 极简网页演示
 5. ⚠️ 需求文档「计算示例 2」（十一月二十八→寅）与核心规则不一致，已按一致公式实现为**卯**。
    **新增/修改算法前先跟用户确认计数约定，不要擅自采用文档示例的另一种约定。**
 
-## 架构约定
+### 架构约定
 
 - 计算逻辑必须是**纯函数**，不依赖 UI；地图模块只接收标准化 `CalcResult` 并绘制。
 - 每个算法实现统一接口 `Algorithm`（`id/name/version/compute`），`compute` 返回标准化 `CalcResult`。
@@ -57,7 +79,7 @@ public/index.html # 极简网页演示
 - 地理编码失败必须允许手动输入经纬度，不要抛错中断。
 - 规则全部可配置（`AppConfig`）：初一是否从月支开始、闰月模式、轴线长度、图层、轴线样式。
 
-## 数据结构
+### 数据结构
 
 统一返回 `CalcResult`（见 `src/types.ts`），字段：`algorithm_id / rule_version / input /
 calculation_steps / primary / opposite / axis / map / warnings`。聚合结构 `AggregatedResult`
@@ -78,8 +100,8 @@ calculation_steps / primary / opposite / axis / map / warnings`。聚合结构 `
 
 ## 网页演示约定
 
-`public/index.html` 内联 JS 需与 `src/` 纯函数逻辑保持一致；改内核时同步更新演示。
-内联脚本改动后，用 `node --check` 校验语法（提取 `<script>` 内容检查）。
+- `public/index.html` 内联 JS 需与 `src/` 纯函数逻辑保持一致；改内核时同步更新演示。
+- 内联脚本改动后，用 `node --check` 校验语法（提取 `<script>` 内容检查）。
 
 ## 部署与密钥（踩坑记录，勿再犯）
 
