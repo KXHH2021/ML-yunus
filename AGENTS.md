@@ -81,5 +81,19 @@ calculation_steps / primary / opposite / axis / map / warnings`。聚合结构 `
 `public/index.html` 内联 JS 需与 `src/` 纯函数逻辑保持一致；改内核时同步更新演示。
 内联脚本改动后，用 `node --check` 校验语法（提取 `<script>` 内容检查）。
 
+## 部署与密钥（踩坑记录，勿再犯）
 
-
+- 地图密钥（高德 AMAP_KEY / AMAP_SECURITY_CODE）**绝不硬编码、绝不提交到仓库**。
+  本地放 `public/amap-config.js`（被 `.gitignore` 忽略），GitHub 上用 **仓库 Secret**
+  （Settings → Secrets and variables → Actions，名 `AMAP_KEY` / `AMAP_SECURITY_CODE`）存放。
+- **GitHub Pages 只允许一个部署工作流**。曾同时存在两个工作流：
+  - `.github/workflows/deploy.yml`：部署时注入 Secret 生成 `amap-config.js`（正确）。
+  - `.github/workflows/static.yml`：直接上传仓库 `public/`，**不会生成密钥文件**。
+  两者都在 push 时触发，后完成者覆盖站点 → 线上发布的是**无 Key 版本** → 高德脚本加载失败，
+  页面卡在「等待高德脚本加载…（AMap 未定义）」。**已删除 static.yml，只保留 deploy.yml。**
+- 新增功能只改业务代码时，**不要新增/启用第二个发布工作流**，避免再次覆盖密钥注入。
+- 修改密钥后：到 Actions 手动运行一次 **Deploy to GitHub Pages**，让线上重新生成带 Key 的部署。
+- 排查地图加载失败：先看 F12 控制台高德返回 JSON 的 `infocode`：
+  - `10006 INVALID_USER_DOMAIN` = Key 的**域名白名单**没加当前访问域名（本地服务器用 `localhost`）。
+  - `10001 INVALID_USER_KEY` 等 = Key 本身无效/类型不对。
+- 本地双击打开（`file://`）时高德白名单常不放行，属正常现象；用本地服务器（`http://localhost`）或加白名单解决。
